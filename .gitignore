@@ -1,0 +1,9 @@
+data/
+*.log
+.env*
+.vercel
+__pycache__/
+*.pyc
+.pytest_cache/
+shot*.png
+results/segments.csv

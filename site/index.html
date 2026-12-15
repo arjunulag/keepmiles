@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" class="viz-root">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>keepmiles — which driving minutes are worth uploading</title>
+<style>
+:root { color-scheme: light dark; }
+.viz-root {
+  --surface-1: #ffffff; --surface-2: #f7f7f5; --line: #e4e4e1;
+  --text-primary: #191919; --text-secondary: #666666;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    --surface-1: #191919; --surface-2: #202020; --line: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-1); color: var(--text-primary);
+  font: 16px/1.6 ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%; }
+main { max-width: 780px; margin: 0 auto; padding: 48px 20px 72px; }
+h1 { font-size: 1.85rem; line-height: 1.25; letter-spacing: -0.015em; margin: 0 0 10px; }
+h2 { font-size: 1.1rem; letter-spacing: -0.005em; margin: 44px 0 6px; }
+h3 { font-size: 0.95rem; margin: 28px 0 4px; }
+p { margin: 0 0 14px; }
+.sub { color: var(--text-secondary); margin-bottom: 4px; }
+.lede { font-size: 1.08rem; }
+.note { color: var(--text-secondary); font-size: 0.875rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px; margin: 26px 0 8px; }
+.tile { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; }
+.tile .v { font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; display: block;
+  line-height: 1.15; }
+.tile .k { color: var(--text-secondary); font-size: 0.8rem; }
+figure { margin: 14px 0 6px; }
+.chart { width: 100%; height: auto; display: block; overflow: hidden; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dot { stroke: var(--surface-1); stroke-width: 2; }
+.ref { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.ref-label, .tick, .axis { fill: var(--text-secondary); font-size: 12px; }
+.ref-label { font-size: 11.5px; }
+.tick.strong { fill: var(--text-primary); font-size: 13px; font-weight: 600; }
+.series-label { fill: var(--text-primary); font-size: 12.5px; font-weight: 600; }
+.bar-value { fill: var(--text-primary); font-size: 12px; font-weight: 600; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 6px 0 2px;
+  color: var(--text-secondary); font-size: 0.85rem; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.key i.dash { height: 0; width: 14px; border-top: 2px dashed var(--text-secondary);
+  border-radius: 0; }
+figcaption { color: var(--text-secondary); font-size: 0.85rem; margin-top: 8px; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; min-width: 420px; font-size: 0.875rem;
+  margin: 10px 0 4px; }
+caption { text-align: left; color: var(--text-secondary); font-size: 0.85rem;
+  padding-bottom: 8px; }
+th, td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+thead th { color: var(--text-secondary); font-weight: 500; }
+thead th:first-child, tbody th { text-align: left; }
+tbody th { text-align: left; font-weight: 500; }
+code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0 0; }
+ul { margin: 0 0 14px; padding-left: 20px; }
+li { margin-bottom: 6px; }
+@media (max-width: 560px) { main { padding: 32px 16px 56px; } h1 { font-size: 1.5rem; } }
+</style>
+</head>
+<body>
+<main>
+<p class="sub">keepmiles · 35 vehicle-hours of public freeway trajectory data</p>
+<h1>Keep 5% of the driving and you can still have 27% of the near misses — but only if you use all eight signals, not the one that sounds right.</h1>
+<p class="lede">A vehicle records far more than it can upload, so something has to choose what to keep. I scored every ten-second segment of 2,239 vehicles with signals a truck already has — an inertial sensor, a speedometer, a lane tracker — kept the top 5%, and counted how many near misses came along. Uniform sampling gets 4.9% of them. The best single signal on its own (speed spread) gets 15.5%. All eight together get 27.3%, which is 5.5&times; uniform sampling.</p>
+<div class="tiles">
+<div class="tile"><span class="v">27%</span><span class="k">near misses caught at a 5% budget, all eight signals</span></div>
+<div class="tile"><span class="v">5.5&times;</span><span class="k">better than uniform sampling, and 1.8&times; the best single signal</span></div>
+<div class="tile"><span class="v">12,733</span><span class="k">ten-second segments, from 2,239 vehicles</span></div>
+<div class="tile"><span class="v">3.6%</span><span class="k">of segments hold a near miss (454 in total)</span></div>
+</div>
+<h2>What an upload budget buys</h2>
+<p>Each line is one way of ranking segments. The x-axis is how much of the driving you are willing to keep; the y-axis is how many of the near misses you end up with. Hover a point for the exact figure.</p>
+<div class="legend"><span class="key"><i style="background:var(--series-1)"></i>Uniform sampling</span><span class="key"><i style="background:var(--series-2)"></i>Speed spread</span><span class="key"><i style="background:var(--series-3)"></i>All 8 signals</span></div>
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="Recall against upload budget" class="chart">
+<line class="grid" x1="46.0" y1="266.0" x2="556.0" y2="266.0"/>
+<text class="tick" x="38.0" y="270.0" text-anchor="end">0%</text>
+<line class="grid" x1="46.0" y1="203.0" x2="556.0" y2="203.0"/>
+<text class="tick" x="38.0" y="207.0" text-anchor="end">17%</text>
+<line class="grid" x1="46.0" y1="140.0" x2="556.0" y2="140.0"/>
+<text class="tick" x="38.0" y="144.0" text-anchor="end">34%</text>
+<line class="grid" x1="46.0" y1="77.0" x2="556.0" y2="77.0"/>
+<text class="tick" x="38.0" y="81.0" text-anchor="end">51%</text>
+<line class="grid" x1="46.0" y1="14.0" x2="556.0" y2="14.0"/>
+<text class="tick" x="38.0" y="18.0" text-anchor="end">68%</text>
+<text class="tick" x="71.5" y="286.0" text-anchor="middle">1%</text>
+<text class="tick" x="97.0" y="286.0" text-anchor="middle">2%</text>
+<text class="tick" x="173.5" y="286.0" text-anchor="middle">5%</text>
+<text class="tick" x="301.0" y="286.0" text-anchor="middle">10%</text>
+<text class="tick" x="556.0" y="286.0" text-anchor="middle">20%</text>
+<text class="axis" x="301.0" y="298.0" text-anchor="middle">share of driving kept</text>
+<polyline class="line" points="71.5,262.4 97.0,258.7 173.5,247.8 301.0,229.3 556.0,191.8" stroke="var(--series-1)"/>
+<circle class="dot" cx="71.5" cy="262.4" r="4.5" fill="var(--series-1)"><title>Uniform sampling at a 1% budget: 1.0% of near misses</title></circle>
+<circle class="dot" cx="97.0" cy="258.7" r="4.5" fill="var(--series-1)"><title>Uniform sampling at a 2% budget: 2.0% of near misses</title></circle>
+<circle class="dot" cx="173.5" cy="247.8" r="4.5" fill="var(--series-1)"><title>Uniform sampling at a 5% budget: 4.9% of near misses</title></circle>
+<circle class="dot" cx="301.0" cy="229.3" r="4.5" fill="var(--series-1)"><title>Uniform sampling at a 10% budget: 9.9% of near misses</title></circle>
+<circle class="dot" cx="556.0" cy="191.8" r="4.5" fill="var(--series-1)"><title>Uniform sampling at a 20% budget: 20.1% of near misses</title></circle>
+<text class="series-label" x="566.0" y="195.8">Uniform sampling</text>
+<polyline class="line" points="71.5,254.2 97.0,234.4 173.5,208.7 301.0,173.2 556.0,121.9" stroke="var(--series-2)"/>
+<circle class="dot" cx="71.5" cy="254.2" r="4.5" fill="var(--series-2)"><title>Speed spread at a 1% budget: 3.2% of near misses</title></circle>
+<circle class="dot" cx="97.0" cy="234.4" r="4.5" fill="var(--series-2)"><title>Speed spread at a 2% budget: 8.6% of near misses</title></circle>
+<circle class="dot" cx="173.5" cy="208.7" r="4.5" fill="var(--series-2)"><title>Speed spread at a 5% budget: 15.5% of near misses</title></circle>
+<circle class="dot" cx="301.0" cy="173.2" r="4.5" fill="var(--series-2)"><title>Speed spread at a 10% budget: 25.1% of near misses</title></circle>
+<circle class="dot" cx="556.0" cy="121.9" r="4.5" fill="var(--series-2)"><title>Speed spread at a 20% budget: 39.0% of near misses</title></circle>
+<text class="series-label" x="566.0" y="125.9">Speed spread</text>
+<polyline class="line" points="71.5,248.2 97.0,220.6 173.5,165.3 301.0,119.9 556.0,46.9" stroke="var(--series-3)"/>
+<circle class="dot" cx="71.5" cy="248.2" r="4.5" fill="var(--series-3)"><title>All 8 signals at a 1% budget: 4.8% of near misses</title></circle>
+<circle class="dot" cx="97.0" cy="220.6" r="4.5" fill="var(--series-3)"><title>All 8 signals at a 2% budget: 12.3% of near misses</title></circle>
+<circle class="dot" cx="173.5" cy="165.3" r="4.5" fill="var(--series-3)"><title>All 8 signals at a 5% budget: 27.3% of near misses</title></circle>
+<circle class="dot" cx="301.0" cy="119.9" r="4.5" fill="var(--series-3)"><title>All 8 signals at a 10% budget: 39.6% of near misses</title></circle>
+<circle class="dot" cx="556.0" cy="46.9" r="4.5" fill="var(--series-3)"><title>All 8 signals at a 20% budget: 59.4% of near misses</title></circle>
+<text class="series-label" x="566.0" y="50.9">All 8 signals</text>
+</svg>
+<figcaption>Test half only: 5,093 segments, 187 near misses. Uniform sampling is averaged over 200 draws.</figcaption>
+</figure>
+<h2>Each signal on its own</h2>
+<p>This is the part I did not expect. A hard-braking trigger is the obvious thing to put on a vehicle, and on its own it finds 12.3% of near misses at this budget — better than the 4.9% you get by keeping segments at random, but less than plain speed spread at 15.5%, and well short of the 27.3% the eight together manage. The signals only pay off combined, so the cheap on-vehicle version of this is a small model, not a threshold.</p>
+<figure>
+<svg viewBox="0 0 680 244" role="img" aria-label="Each signal on its own" class="chart">
+<text class="tick" x="140.0" y="27.0" text-anchor="end">Speed spread</text>
+<rect class="bar" x="150.0" y="14.0" width="430.9" height="16.0" rx="4" fill="var(--series-1)"><title>Speed spread: 15.5% of near misses at a 5% budget</title></rect>
+<text class="bar-value" x="588.9" y="27.0">15.5%</text>
+<text class="tick" x="140.0" y="53.0" text-anchor="end">Lane changes</text>
+<rect class="bar" x="150.0" y="40.0" width="371.5" height="16.0" rx="4" fill="var(--series-1)"><title>Lane changes: 13.4% of near misses at a 5% budget</title></rect>
+<text class="bar-value" x="529.5" y="53.0">13.4%</text>
+<text class="tick" x="140.0" y="79.0" text-anchor="end">Hardest braking</text>
+<rect class="bar" x="150.0" y="66.0" width="341.8" height="16.0" rx="4" fill="var(--series-1)"><title>Hardest braking: 12.3% of near misses at a 5% budget</title></rect>
+<text class="bar-value" x="499.8" y="79.0">12.3%</text>
+<text class="tick" x="140.0" y="105.0" text-anchor="end">Acceleration spread</text>
+<rect class="bar" x="150.0" y="92.0" width="312.0" height="16.0" rx="4" fill="var(--series-1)"><title>Acceleration spread: 11.2% of near misses at a 5% budget</title></rect>
+<text class="bar-value" x="470.0" y="105.0">11.2%</text>
+<text class="tick" x="140.0" y="131.0" text-anchor="end">Hardest acceleration</text>
+<rect class="bar" x="150.0" y="118.0" width="252.6" height="16.0" rx="4" fill="var(--series-1)"><title>Hardest acceleration: 9.1% of near misses at a 5% budget</title></rect>
+<text class="bar-value" x="410.6" y="131.0">9.1%</text>
+<text class="tick" x="140.0" y="157.0" text-anchor="end">Biggest jerk</text>
+<rect class="bar" x="150.0" y="144.0" width="252.6" height="16.0" rx="4" fill="var(--series-1)"><title>Biggest jerk: 9.1% of near misses at a 5% budget</title></rect>
+<text class="bar-value" x="410.6" y="157.0">9.1%</text>
+<text class="tick" x="140.0" y="183.0" text-anchor="end">Mean speed</text>
+<rect class="bar" x="150.0" y="170.0" width="29.7" height="16.0" rx="4" fill="var(--series-1)"><title>Mean speed: 1.1% of near misses at a 5% budget</title></rect>
+<text class="bar-value" x="187.7" y="183.0">1.1%</text>
+<text class="tick" x="140.0" y="209.0" text-anchor="end">Lowest speed</text>
+<rect class="bar" x="150.0" y="196.0" width="14.9" height="16.0" rx="4" fill="var(--series-1)"><title>Lowest speed: 0.5% of near misses at a 5% budget</title></rect>
+<text class="bar-value" x="172.9" y="209.0">0.5%</text>
+<line class="ref" x1="287.1" y1="6.0" x2="287.1" y2="220.0"/>
+<text class="ref-label" x="291.1" y="236.0">uniform sampling (4.9%)</text>
+</svg>
+<figcaption>Every signal ranked on its own, same 5% budget, same test half. Signals with many identical values (lane changes, for one) fall back to a coin toss among the ties.</figcaption>
+</figure>
+<h2>What you actually get back</h2>
+<p>The other way to read a budget is how much of the upload is worth having. 3.6% of all segments hold a near miss, so that is what uniform sampling returns. At a 5% budget the eight signals return 20.0%, and at the tightest budget they return 17.6% — the tighter the pipe, the better the ranking has to be, and this is where it pays.</p>
+<figure>
+<div class="legend"><span class="key"><i style="background:var(--series-1)"></i>Uniform sampling</span><span class="key"><i style="background:var(--series-2)"></i>Speed spread</span><span class="key"><i style="background:var(--series-3)"></i>All 8 signals</span><span class="key"><i class="dash"></i>base rate, 3.6% of all segments</span></div>
+<svg viewBox="0 0 680 250" role="img" aria-label="Share of kept segments holding a near miss" class="chart">
+<line class="grid" x1="46.0" y1="204.0" x2="664.0" y2="204.0"/>
+<text class="tick" x="38.0" y="208.0" text-anchor="end">0%</text>
+<line class="grid" x1="46.0" y1="157.0" x2="664.0" y2="157.0"/>
+<text class="tick" x="38.0" y="161.0" text-anchor="end">7%</text>
+<line class="grid" x1="46.0" y1="110.0" x2="664.0" y2="110.0"/>
+<text class="tick" x="38.0" y="114.0" text-anchor="end">14%</text>
+<line class="grid" x1="46.0" y1="63.0" x2="664.0" y2="63.0"/>
+<text class="tick" x="38.0" y="67.0" text-anchor="end">20%</text>
+<line class="grid" x1="46.0" y1="16.0" x2="664.0" y2="16.0"/>
+<text class="tick" x="38.0" y="20.0" text-anchor="end">27%</text>
+<rect class="bar" x="66.8" y="178.5" width="26.0" height="25.5" rx="4" fill="var(--series-1)"><title>Uniform sampling at a 1% budget: 3.7% of kept segments hold a near miss</title></rect>
+<rect class="bar" x="94.8" y="122.3" width="26.0" height="81.7" rx="4" fill="var(--series-2)"><title>Speed spread at a 1% budget: 11.8% of kept segments hold a near miss</title></rect>
+<rect class="bar" x="122.8" y="81.4" width="26.0" height="122.6" rx="4" fill="var(--series-3)"><title>All 8 signals at a 1% budget: 17.6% of kept segments hold a near miss</title></rect>
+<text class="tick strong" x="107.8" y="224.0" text-anchor="middle">1%</text>
+<rect class="bar" x="190.4" y="178.5" width="26.0" height="25.5" rx="4" fill="var(--series-1)"><title>Uniform sampling at a 2% budget: 3.7% of kept segments hold a near miss</title></rect>
+<rect class="bar" x="218.4" y="95.0" width="26.0" height="109.0" rx="4" fill="var(--series-2)"><title>Speed spread at a 2% budget: 15.7% of kept segments hold a near miss</title></rect>
+<rect class="bar" x="246.4" y="47.3" width="26.0" height="156.7" rx="4" fill="var(--series-3)"><title>All 8 signals at a 2% budget: 22.5% of kept segments hold a near miss</title></rect>
+<text class="tick strong" x="231.4" y="224.0" text-anchor="middle">2%</text>
+<rect class="bar" x="314.0" y="178.5" width="26.0" height="25.5" rx="4" fill="var(--series-1)"><title>Uniform sampling at a 5% budget: 3.7% of kept segments hold a near miss</title></rect>
+<rect class="bar" x="342.0" y="125.0" width="26.0" height="79.0" rx="4" fill="var(--series-2)"><title>Speed spread at a 5% budget: 11.4% of kept segments hold a near miss</title></rect>
+<rect class="bar" x="370.0" y="65.0" width="26.0" height="139.0" rx="4" fill="var(--series-3)"><title>All 8 signals at a 5% budget: 20.0% of kept segments hold a near miss</title></rect>
+<text class="tick strong" x="355.0" y="224.0" text-anchor="middle">5%</text>
+<rect class="bar" x="437.6" y="178.5" width="26.0" height="25.5" rx="4" fill="var(--series-1)"><title>Uniform sampling at a 10% budget: 3.7% of kept segments hold a near miss</title></rect>
+<rect class="bar" x="465.6" y="139.8" width="26.0" height="64.2" rx="4" fill="var(--series-2)"><title>Speed spread at a 10% budget: 9.2% of kept segments hold a near miss</title></rect>
+<rect class="bar" x="493.6" y="103.0" width="26.0" height="101.0" rx="4" fill="var(--series-3)"><title>All 8 signals at a 10% budget: 14.5% of kept segments hold a near miss</title></rect>
+<text class="tick strong" x="478.6" y="224.0" text-anchor="middle">10%</text>
+<rect class="bar" x="561.2" y="178.5" width="26.0" height="25.5" rx="4" fill="var(--series-1)"><title>Uniform sampling at a 20% budget: 3.7% of kept segments hold a near miss</title></rect>
+<rect class="bar" x="589.2" y="154.2" width="26.0" height="49.8" rx="4" fill="var(--series-2)"><title>Speed spread at a 20% budget: 7.2% of kept segments hold a near miss</title></rect>
+<rect class="bar" x="617.2" y="128.3" width="26.0" height="75.7" rx="4" fill="var(--series-3)"><title>All 8 signals at a 20% budget: 10.9% of kept segments hold a near miss</title></rect>
+<text class="tick strong" x="602.2" y="224.0" text-anchor="middle">20%</text>
+<text class="axis" x="355.0" y="244.0" text-anchor="middle">share of driving kept</text>
+<line class="ref" x1="46.0" y1="179.2" x2="664.0" y2="179.2"/>
+</svg>
+<figcaption>Share of the kept segments that hold a near miss, test half.</figcaption>
+</figure>
+<h2>Trucks: not enough data to say</h2>
+<p>This was the question I most wanted to answer, because a freight fleet cares about heavy-vehicle events in particular. The public extract does not contain enough of them. Trucks are 3.5% of the test segments and hold 4 near-miss segments in total; the model caught 0 of them and kept trucks as 2.8% of its uploads. On four events that is noise, not a finding. What I can say is that the check is cheap to run and belongs in any real version of this: a score tuned on mostly-car data has no reason to transfer to a vehicle five times heavier.</p>
+<h2>Every number</h2>
+<div class="scroll"><table><caption>Near-miss segments caught, by selector and upload budget (test half)</caption><thead><tr><th scope="col">Selector</th><th>1%</th><th>2%</th><th>5%</th><th>10%</th><th>20%</th></tr></thead><tbody><tr><th scope="row">Uniform sampling</th><td>1.0%</td><td>2.0%</td><td>4.9%</td><td>9.9%</td><td>20.1%</td></tr><tr><th scope="row">Hardest braking</th><td>1.1%</td><td>3.2%</td><td>12.3%</td><td>24.6%</td><td>40.6%</td></tr><tr><th scope="row">Hardest acceleration</th><td>1.1%</td><td>2.1%</td><td>9.1%</td><td>19.3%</td><td>29.9%</td></tr><tr><th scope="row">Acceleration spread</th><td>1.6%</td><td>4.3%</td><td>11.2%</td><td>27.8%</td><td>43.9%</td></tr><tr><th scope="row">Biggest jerk</th><td>0.5%</td><td>3.7%</td><td>9.1%</td><td>16.0%</td><td>27.3%</td></tr><tr><th scope="row">Mean speed</th><td>0.5%</td><td>1.1%</td><td>1.1%</td><td>4.3%</td><td>8.6%</td></tr><tr><th scope="row">Speed spread</th><td>3.2%</td><td>8.6%</td><td>15.5%</td><td>25.1%</td><td>39.0%</td></tr><tr><th scope="row">Lowest speed</th><td>0.0%</td><td>0.5%</td><td>0.5%</td><td>1.6%</td><td>7.5%</td></tr><tr><th scope="row">Lane changes</th><td>3.2%</td><td>5.9%</td><td>13.4%</td><td>20.3%</td><td>32.6%</td></tr><tr><th scope="row">All 8 signals</th><td>4.8%</td><td>12.3%</td><td>27.3%</td><td>39.6%</td><td>59.4%</td></tr></tbody></table></div>
+<h2>How this was measured</h2>
+<ul>
+<li><b>Data.</b> NGSIM I-80 vehicle trajectories, US DOT open data, dataset 8ect-6jqj. 1,386,047 rows at 10 Hz, 2,239 vehicles, cut into 12,733 non-overlapping ten-second segments.</li>
+<li><b>Signals.</b> Eight numbers per segment, from acceleration, speed and lane id only. Nothing about any other vehicle. The data's own acceleration column is clipped at ±11.2 ft/s², so I differentiate a 1.5-second moving average of speed instead.</li>
+<li><b>Label.</b> A run of at least 0.5 s with time-to-collision under 1.5 s to the tracked lead vehicle. That needs the lead vehicle tracked and its speed known, so it stands in for what a full perception stack would flag.</li>
+<li><b>Split.</b> time split: the earliest 60% of segments train, the latest 40% test. The model never sees the test half.</li>
+<li><b>Scoring.</b> Rank the test segments, keep the top slice, count the near misses kept. Ties are broken at random, which matters for signals with many identical values.</li>
+</ul>
+<h2>What this does not show</h2>
+<ul>
+<li>This is 2005 camera-derived freeway traffic from one stretch of I-80, not truck telemetry. Speeds come from tracked positions, so they are noisier than a real inertial sensor, and the smoothing window is a judgement call.</li>
+<li>A time-to-collision near miss is a proxy for "worth keeping". A real fleet also wants strange scenes with no near miss in them at all.</li>
+<li>Only the two recording windows in the public extract. Hardly any heavy vehicles, as above, and no night, no weather, no yards or docks.</li>
+<li>Logistic regression is the only model tried, and it is trained on labels that a real vehicle would not have on board. In production the labels come from the segments you already uploaded.</li>
+</ul>
+<hr>
+<p class="note">Built by Arjun Ulag. Code and numbers: <a href="https://github.com/arjunulag/keepmiles">github.com/arjunulag/keepmiles</a>. Every figure on this page is generated from <code>results/metrics.json</code>.</p>
+</main>
+</body>
+</html>

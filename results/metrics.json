@@ -1,0 +1,127 @@
+{
+  "data": {
+    "source": "NGSIM I-80 vehicle trajectories, US DOT open data, dataset 8ect-6jqj",
+    "rows": 1386047,
+    "vehicles": 2239,
+    "segments": 12733,
+    "segment_seconds": 10,
+    "recording_windows": 2,
+    "driving_hours": 35.37
+  },
+  "label": {
+    "rule": "run of at least 0.5 s with time-to-collision under 1.5 s to the tracked lead vehicle",
+    "near_miss_segments": 454,
+    "prevalence": 0.0357
+  },
+  "split": {
+    "train_segments": 7640,
+    "test_segments": 5093,
+    "train_near_miss": 267,
+    "test_near_miss": 187,
+    "note": "time split: the earliest 60% of segments train, the latest 40% test"
+  },
+  "headline_budget": 0.05,
+  "recall_at_headline_budget": {
+    "random": 0.0493,
+    "best_single_signal": {
+      "name": "f_speed_std",
+      "recall": 0.1551,
+      "ci95": [
+        0.1102,
+        0.2138
+      ]
+    },
+    "all_signals_model": {
+      "recall": 0.2727,
+      "ci95": [
+        0.2139,
+        0.3407
+      ]
+    }
+  },
+  "precision_at_headline_budget": {
+    "prevalence": 0.0367,
+    "best_single_signal": 0.1137,
+    "all_signals_model": 0.2
+  },
+  "by_class_model": {
+    "motorcycle": {
+      "segments": 21,
+      "near_miss": 4,
+      "caught": 1,
+      "recall": 0.25,
+      "ci95": [
+        0.0456,
+        0.6994
+      ],
+      "share_of_kept": 0.0039
+    },
+    "car": {
+      "segments": 4892,
+      "near_miss": 179,
+      "caught": 50,
+      "recall": 0.2793,
+      "ci95": [
+        0.2188,
+        0.3492
+      ],
+      "share_of_kept": 0.9686
+    },
+    "truck": {
+      "segments": 180,
+      "near_miss": 4,
+      "caught": 0,
+      "recall": 0.0,
+      "ci95": [
+        0.0,
+        0.4899
+      ],
+      "share_of_kept": 0.0275
+    }
+  },
+  "by_class_best_single": {
+    "motorcycle": {
+      "segments": 21,
+      "near_miss": 4,
+      "caught": 1,
+      "recall": 0.25,
+      "ci95": [
+        0.0456,
+        0.6994
+      ],
+      "share_of_kept": 0.0078
+    },
+    "car": {
+      "segments": 4892,
+      "near_miss": 179,
+      "caught": 27,
+      "recall": 0.1508,
+      "ci95": [
+        0.1058,
+        0.2106
+      ],
+      "share_of_kept": 0.9686
+    },
+    "truck": {
+      "segments": 180,
+      "near_miss": 4,
+      "caught": 1,
+      "recall": 0.25,
+      "ci95": [
+        0.0456,
+        0.6994
+      ],
+      "share_of_kept": 0.0235
+    }
+  },
+  "model_coefficients": {
+    "f_max_decel": 0.038,
+    "f_max_accel": -0.198,
+    "f_accel_std": 0.573,
+    "f_max_jerk": -0.019,
+    "f_speed_mean": -1.089,
+    "f_speed_std": 0.373,
+    "f_speed_min": 0.44,
+    "f_lane_changes": 0.414
+  }
+}
